@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusConnect – Notifications</title>
+    <link rel="stylesheet" href="css/global.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <style>
+        .notif-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 640px;
+        }
+
+        .notif-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .notif-item:hover {
+            border-color: var(--border-hover);
+            box-shadow: var(--glow);
+            transform: translateX(4px);
+        }
+
+        .notif-item.unread {
+            border-left: 3px solid var(--accent-blue);
+        }
+
+        .notif-icon {
+            font-size: 24px;
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .notif-icon.invite {
+            background: rgba(30, 144, 255, 0.12);
+        }
+
+        .notif-icon.event {
+            background: rgba(245, 158, 11, 0.12);
+        }
+
+        .notif-icon.match {
+            background: rgba(16, 185, 129, 0.12);
+        }
+
+        .notif-icon.team {
+            background: rgba(124, 58, 237, 0.12);
+        }
+
+        .notif-body {
+            flex: 1;
+        }
+
+        .notif-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .notif-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .notif-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .notif-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .unread-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-blue);
+            border-radius: 50%;
+            margin-top: 5px;
+            flex-shrink: 0;
+            box-shadow: 0 0 6px var(--accent-blue);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard">
+        <nav class="sidebar" id="sidebar">
+            <a class="sidebar-logo" href="/home">
+                <div class="sidebar-logo-icon">🚀</div><span class="sidebar-logo-text">CampusConnect</span>
+            </a>
+            <div class="sidebar-nav">
+                <span class="sidebar-section-label">Main</span>
+                <a class="nav-item" href="/home"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></a>
+                <span class="sidebar-section-label">Core</span>
+                <div class="nav-item" id="nav-projects" onclick="toggleSub('sub-projects','nav-projects')"><span
+                        class="nav-icon">📁</span><span class="nav-label">Projects</span><span
+                        class="nav-chevron">›</span></div>
+                <div class="nav-sub" id="sub-projects">
+                    <a class="nav-sub-item" href="/projects?tab=ongoing">⚡ Ongoing</a>
+                    <a class="nav-sub-item" href="/projects?tab=past">📦 Past</a>
+                    <a class="nav-sub-item" href="/projects?tab=explore">🔍 Explore</a>
+                </div>
+                <div class="nav-item" id="nav-campus" onclick="toggleSub('sub-campus','nav-campus')"><span
+                        class="nav-icon">🏛️</span><span class="nav-label">Campus Pulse</span><span
+                        class="nav-chevron">›</span></div>
+                <div class="nav-sub" id="sub-campus">
+                    <a class="nav-sub-item" href="/campus-pulse">🔥 Most Needed Skills</a>
+                    <a class="nav-sub-item" href="/campus-pulse?tab=stats">📊 Weekly Stats</a>
+                    <a class="nav-sub-item" href="/campus-pulse?tab=events">📅 Events</a>
+                </div>
+                <div class="nav-item" id="nav-team" onclick="toggleSub('sub-team','nav-team')"><span
+                        class="nav-icon">💬</span><span class="nav-label">Team Room</span><span
+                        class="nav-chevron">›</span></div>
+                <div class="nav-sub" id="sub-team">
+                    <a class="nav-sub-item" href="/team-room">💬 Chatbox</a>
+                    <a class="nav-sub-item" href="/team-room?tab=tasks">✅ Tasks</a>
+                    <a class="nav-sub-item" href="/team-room?tab=meetups">📅 Meetups</a>
+                    <a class="nav-sub-item" href="/team-room?tab=links">📌 Pinned Links</a>
+                </div>
+                <a class="nav-item" href="/match-results"><span class="nav-icon">🎯</span><span class="nav-label">Match
+                        Results</span><span class="nav-badge">AI</span></a>
+                <a class="nav-item active" href="/notifications"><span class="nav-icon">🔔</span><span
+                        class="nav-label">Notifications</span></a>
+                <span class="sidebar-section-label">Account</span>
+                <a class="nav-item" href="#" onclick="handleLogout()"><span class="nav-icon">🚪</span><span
+                        class="nav-label">Logout</span></a>
+            </div>
+            <a class="sidebar-profile" href="/profile-setup" id="profileBar">
+                <div class="avatar" id="sidebarAvatar" style="background:#1e90ff">U</div>
+                <div class="sidebar-profile-info">
+                    <div class="sidebar-profile-name" id="sidebarName">Loading...</div>
+                    <div class="sidebar-profile-role" id="sidebarRole">Student</div>
+                </div>
+                <button class="sidebar-settings-btn"
+                    onclick="event.preventDefault();window.location='/profile-setup'">⚙</button>
+            </a>
+        </nav>
+
+        <div class="main-content">
+            <header class="topbar">
+                <button class="sidebar-toggle"
+                    onclick="document.getElementById('sidebar').classList.toggle('mobile-open')">☰</button>
+                <h1 class="topbar-title">🔔 Notifications</h1>
+                <div class="topbar-actions">
+                    <button class="btn btn-ghost btn-sm" onclick="markAllRead()">Mark all read</button>
+                </div>
+            </header>
+
+            <div class="page-body">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h1>Notifications</h1>
+                        <p>Stay up to date with invites, events and team activity</p>
+                    </div>
+                </div>
+
+                <div class="notif-list" id="notifList">
+                    <div class="spinner" style="margin:40px auto"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="js/auth.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script>
+        // Load notifications (invites + upcoming events)
+        async function loadNotifications() {
+            const list = document.getElementById('notifList');
+            const notifData = [];
+
+            // Fetch pending invites
+            try {
+                const invites = await apiRequest('GET', '/projects/invites/mine');
+                invites.forEach(inv => {
+                    notifData.push({
+                        type: 'invite',
+                        icon: '📨',
+                        cls: 'invite',
+                        title: `Team invite: ${inv.project_title}`,
+                        sub: `<strong>${inv.from_name}</strong> invited you to join their project team.`,
+                        time: '2h ago',
+                        actions: `<button class="btn btn-primary btn-sm" onclick="acceptInvite(${inv.id})">✅ Accept</button>
+                  <button class="btn btn-ghost btn-sm" onclick="declineInvite(${inv.id})">Decline</button>`,
+                        unread: true
+                    });
+                });
+            } catch (e) { }
+
+            // Fetch upcoming events
+            try {
+                const data = await apiRequest('GET', '/campus');
+                (data.upcomingEvents || []).slice(0, 5).forEach(ev => {
+                    const date = ev.deadline ? new Date(ev.deadline) : null;
+                    const daysLeft = date ? Math.ceil((date - new Date()) / (1000 * 60 * 60 * 24)) : null;
+                    notifData.push({
+                        type: 'event',
+                        icon: '📅',
+                        cls: 'event',
+                        title: `Upcoming: ${ev.title}`,
+                        sub: `${ev.description || 'Tech event on campus.'}${daysLeft !== null ? ` <strong>${daysLeft} days left!</strong>` : ''}`,
+                        time: ev.deadline || '',
+                        unread: daysLeft !== null && daysLeft <= 7
+                    });
+                });
+            } catch (e) { }
+
+            // Static AI match notification
+            notifData.unshift({
+                type: 'match',
+                icon: '🎯',
+                cls: 'match',
+                title: 'New AI matches available!',
+                sub: 'CampusConnect found new skill-matched teammates for your projects.',
+                time: 'Just now',
+                actions: `<a href="/match-results" class="btn btn-primary btn-sm">View Matches</a>`,
+                unread: true
+            });
+
+            if (!notifData.length) {
+                list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🔔</div><h3>All caught up!</h3><p>No new notifications right now</p></div>`;
+                return;
+            }
+
+            list.innerHTML = notifData.map(n => `
+    <div class="notif-item ${n.unread ? 'unread' : ''}">
+      <div class="notif-icon ${n.cls}">${n.icon}</div>
+      <div class="notif-body">
+        <div class="notif-title">${n.title}</div>
+        <div class="notif-sub">${n.sub}</div>
+        ${n.actions ? `<div class="notif-actions">${n.actions}</div>` : ''}
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+        <div class="notif-time">${n.time}</div>
+        ${n.unread ? '<div class="unread-dot"></div>' : ''}
+      </div>
+    </div>
+  `).join('');
+        }
+
+        function markAllRead() {
+            document.querySelectorAll('.notif-item.unread').forEach(el => el.classList.remove('unread'));
+            document.querySelectorAll('.unread-dot').forEach(el => el.remove());
+            showToast('All notifications marked as read', 'success');
+        }
+
+        async function acceptInvite(inviteId) {
+            showToast('Invite accepted! Welcome to the team 🎉', 'success');
+            loadNotifications();
+        }
+        function declineInvite(inviteId) {
+            showToast('Invite declined.', 'info');
+            loadNotifications();
+        }
+
+        document.addEventListener('DOMContentLoaded', loadNotifications);
+    </script>
+</body>
+
+</html>

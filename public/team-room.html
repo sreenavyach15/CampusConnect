@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusConnect – Team Room</title>
+    <link rel="stylesheet" href="css/global.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <style>
+        .team-room-layout {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 0;
+            height: calc(100vh - 62px);
+        }
+
+        /* Chat Panel */
+        .chat-panel {
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border);
+        }
+
+        .chat-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg-secondary);
+        }
+
+        .chat-header-info h3 {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .chat-header-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .chat-msg {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .chat-msg.mine {
+            flex-direction: row-reverse;
+        }
+
+        .chat-bubble {
+            max-width: 65%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .chat-bubble.other {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-bubble.mine {
+            background: linear-gradient(135deg, var(--accent-blue), rgba(0, 212, 255, 0.8));
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .chat-msg.mine .chat-meta {
+            text-align: right;
+        }
+
+        .chat-input-bar {
+            padding: 14px 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+            background: var(--bg-secondary);
+        }
+
+        .chat-input {
+            flex: 1;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 10px 18px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .chat-input:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .chat-send {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-glow));
+            border: none;
+            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            flex-shrink: 0;
+            transition: var(--transition);
+        }
+
+        .chat-send:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 14px rgba(30, 144, 255, 0.4);
+        }
+
+        /* Right Panel */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .right-panel .tabs {
+            border-radius: 0;
+            padding: 12px 16px 0;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .right-panel .tab-btn {
+            border-radius: 6px 6px 0 0;
+            font-size: 12px;
+            padding: 8px 10px;
+        }
+
+        .right-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Task items */
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+        }
+
+        .task-item:hover {
+            border-color: var(--border-hover);
+        }
+
+        .task-check {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid var(--border-hover);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: var(--transition);
+        }
+
+        .task-check.done {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-glow));
+            border-color: transparent;
+        }
+
+        .task-check.done::after {
+            content: '✓';
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .task-info {
+            flex: 1;
+        }
+
+        .task-title {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .task-title.done-text {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .task-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Meetup items */
+        .meetup-item {
+            padding: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            border-left: 3px solid var(--accent-blue);
+            transition: var(--transition);
+        }
+
+        .meetup-item:hover {
+            border-right-color: var(--border-hover);
+        }
+
+        .meetup-title {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .meetup-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        /* Pinned links */
+        .link-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+        }
+
+        .link-item:hover {
+            border-color: var(--border-hover);
+        }
+
+        .link-icon {
+            font-size: 18px;
+        }
+
+        .link-label {
+            flex: 1;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent-blue);
+            cursor: pointer;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .link-label:hover {
+            text-decoration: underline;
+        }
+
+        /* Team selector */
+        .team-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        @media (max-width: 900px) {
+            .team-room-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .right-panel {
+                max-height: 50vh;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <a class="sidebar-logo" href="/home">
+                <div class="sidebar-logo-icon">🚀</div><span class="sidebar-logo-text">CampusConnect</span>
+            </a>
+            <div class="sidebar-nav">
+                <span class="sidebar-section-label">Main</span>
+                <a class="nav-item" href="/home"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></a>
+                <span class="sidebar-section-label">Core</span>
+                <div class="nav-item" id="nav-projects" onclick="toggleSub('sub-projects','nav-projects')"><span
+                        class="nav-icon">📁</span><span class="nav-label">Projects</span><span
+                        class="nav-chevron">›</span></div>
+                <div class="nav-sub" id="sub-projects">
+                    <a class="nav-sub-item" href="/projects?tab=ongoing">⚡ Ongoing</a>
+                    <a class="nav-sub-item" href="/projects?tab=past">📦 Past</a>
+                    <a class="nav-sub-item" href="/projects?tab=explore">🔍 Explore</a>
+                </div>
+                <div class="nav-item" id="nav-campus" onclick="toggleSub('sub-campus','nav-campus')"><span
+                        class="nav-icon">🏛️</span><span class="nav-label">Campus Pulse</span><span
+                        class="nav-chevron">›</span></div>
+                <div class="nav-sub" id="sub-campus">
+                    <a class="nav-sub-item" href="/campus-pulse">🔥 Most Needed Skills</a>
+                    <a class="nav-sub-item" href="/campus-pulse?tab=stats">📊 Weekly Stats</a>
+                    <a class="nav-sub-item" href="/campus-pulse?tab=events">📅 Events</a>
+                </div>
+                <div class="nav-item active expanded" id="nav-team" onclick="toggleSub('sub-team','nav-team')"><span
+                        class="nav-icon">💬</span><span class="nav-label">Team Room</span><span
+                        class="nav-chevron">›</span></div>
+                <div class="nav-sub open" id="sub-team">
+                    <a class="nav-sub-item active" href="/team-room">💬 Chatbox</a>
+                    <a class="nav-sub-item" href="/team-room?tab=tasks">✅ Tasks</a>
+                    <a class="nav-sub-item" href="/team-room?tab=meetups">📅 Meetups</a>
+                    <a class="nav-sub-item" href="/team-room?tab=links">📌 Pinned Links</a>
+                </div>
+                <a class="nav-item" href="/match-results"><span class="nav-icon">🎯</span><span class="nav-label">Match
+                        Results</span><span class="nav-badge">AI</span></a>
+                <a class="nav-item" href="/notifications"><span class="nav-icon">🔔</span><span
+                        class="nav-label">Notifications</span></a>
+                <span class="sidebar-section-label">Account</span>
+                <a class="nav-item" href="#" onclick="handleLogout()"><span class="nav-icon">🚪</span><span
+                        class="nav-label">Logout</span></a>
+            </div>
+            <a class="sidebar-profile" href="/profile-setup" id="profileBar">
+                <div class="avatar" id="sidebarAvatar" style="background:#1e90ff">U</div>
+                <div class="sidebar-profile-info">
+                    <div class="sidebar-profile-name" id="sidebarName">Loading...</div>
+                    <div class="sidebar-profile-role" id="sidebarRole">Student</div>
+                </div>
+                <button class="sidebar-settings-btn"
+                    onclick="event.preventDefault();window.location='/profile-setup'">⚙</button>
+            </a>
+        </nav>
+
+        <div class="main-content">
+            <header class="topbar">
+                <button class="sidebar-toggle"
+                    onclick="document.getElementById('sidebar').classList.toggle('mobile-open')">☰</button>
+                <h1 class="topbar-title">💬 Team Room</h1>
+                <div class="team-selector">
+                    <label style="font-size:13px;color:var(--text-muted)">Team:</label>
+                    <select class="form-control" id="teamSelect" onchange="loadTeam()"
+                        style="width:180px;padding:7px 10px">
+                        <option value="">Select a team...</option>
+                    </select>
+                </div>
+                <div class="topbar-actions">
+                    <button class="topbar-btn" onclick="window.location='/notifications'">🔔<div
+                            class="topbar-notif-dot"></div></button>
+                </div>
+            </header>
+
+            <div class="team-room-layout">
+                <!-- Chat Panel -->
+                <div class="chat-panel">
+                    <div class="chat-header">
+                        <div class="avatar"
+                            style="background:linear-gradient(135deg,var(--accent-blue),var(--accent-glow))">💬</div>
+                        <div class="chat-header-info">
+                            <h3 id="chatTeamName">Select a Team</h3>
+                            <p id="chatTeamSub">Choose a project team to start chatting</p>
+                        </div>
+                    </div>
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">💬</div>
+                            <h3>No team selected</h3>
+                            <p>Choose a team from the dropdown above</p>
+                        </div>
+                    </div>
+                    <div class="chat-input-bar">
+                        <input class="chat-input" id="chatInput" placeholder="Type a message..."
+                            onkeydown="if(event.key==='Enter')sendMessage()" />
+                        <button class="chat-send" onclick="sendMessage()">➤</button>
+                    </div>
+                </div>
+
+                <!-- Right Panel: Tasks / Meetups / Links -->
+                <div class="right-panel">
+                    <div class="tabs"
+                        style="border-radius:0;padding:12px 12px 0;background:var(--bg-secondary);border-bottom:1px solid var(--border)">
+                        <div
+                            style="display:flex;gap:4px;background:var(--bg-input);border-radius:var(--radius-sm);padding:4px;margin-bottom:12px">
+                            <button class="tab-btn active" id="rtab-tasks" onclick="switchRTab('tasks')">✅
+                                Tasks</button>
+                            <button class="tab-btn" id="rtab-meetups" onclick="switchRTab('meetups')">📅
+                                Meetups</button>
+                            <button class="tab-btn" id="rtab-links" onclick="switchRTab('links')">📌 Links</button>
+                        </div>
+                    </div>
+
+                    <!-- Tasks -->
+                    <div class="right-content" id="panel-tasks">
+                        <button class="btn btn-primary btn-sm" onclick="openAddModal('task')"
+                            style="align-self:flex-start">+ Add Task</button>
+                        <div id="taskList">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">✅</div>
+                                <h3>No tasks yet</h3>
+                                <p>Add tasks for your team</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Meetups -->
+                    <div class="right-content" id="panel-meetups" style="display:none">
+                        <button class="btn btn-primary btn-sm" onclick="openAddModal('meetup')"
+                            style="align-self:flex-start">+ Add Meetup</button>
+                        <div id="meetupList">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📅</div>
+                                <h3>No meetups scheduled</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Links -->
+                    <div class="right-content" id="panel-links" style="display:none">
+                        <button class="btn btn-primary btn-sm" onclick="openAddModal('link')"
+                            style="align-self:flex-start">📌 Pin a Link</button>
+                        <div id="linkList">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📌</div>
+                                <h3>No pinned links yet</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div class="modal-overlay" id="addModal">
+        <div class="modal" style="max-width:420px">
+            <div class="modal-header">
+                <h2 class="modal-title" id="addModalTitle">Add Item</h2>
+                <button class="modal-close"
+                    onclick="document.getElementById('addModal').classList.remove('active')">×</button>
+            </div>
+            <div id="addModalBody"></div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+                <button class="btn btn-ghost"
+                    onclick="document.getElementById('addModal').classList.remove('active')">Cancel</button>
+                <button class="btn btn-primary" id="addModalSave" onclick="saveModalItem()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="js/auth.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/team-room.js"></script>
+</body>
+
+</html>

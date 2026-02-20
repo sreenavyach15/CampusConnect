@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusConnect – Find Your Team</title>
+  <meta name="description" content="Connect with campus teammates, build projects, and grow your skills with CampusConnect." />
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body>
+  <div class="bg-particles" id="particles"></div>
+
+  <div class="auth-page">
+    <!-- Left Brand Panel -->
+    <div class="auth-left">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+
+      <div class="auth-logo">
+        <div class="auth-logo-icon">🚀</div>
+        <span class="auth-logo-name">CampusConnect</span>
+      </div>
+
+      <h1 class="auth-brand-heading">
+        Find Your Team.<br/>
+        Build Something <span>Real.</span>
+      </h1>
+      <p class="auth-brand-sub">
+        The ultimate campus collaboration platform. Match skills, form teams, and ship projects that matter.
+      </p>
+
+      <div class="auth-features">
+        <div class="auth-feature">
+          <div class="auth-feature-icon">🤝</div>
+          <div class="auth-feature-text">
+            <h4>AI-Powered Matching</h4>
+            <p>Get matched with teammates based on skills</p>
+          </div>
+        </div>
+        <div class="auth-feature">
+          <div class="auth-feature-icon">💡</div>
+          <div class="auth-feature-text">
+            <h4>Project Discovery</h4>
+            <p>Explore & join exciting campus projects</p>
+          </div>
+        </div>
+        <div class="auth-feature">
+          <div class="auth-feature-icon">🏛️</div>
+          <div class="auth-feature-text">
+            <h4>Campus Pulse</h4>
+            <p>Stay updated on events, deadlines & trends</p>
+          </div>
+        </div>
+        <div class="auth-feature">
+          <div class="auth-feature-icon">💬</div>
+          <div class="auth-feature-text">
+            <h4>Team Room</h4>
+            <p>Chat, tasks, meetups — all in one place</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Form Panel -->
+    <div class="auth-right">
+      <div class="auth-form-box">
+        <h2 class="auth-form-title">Welcome back 👋</h2>
+        <p class="auth-form-sub">Sign in to your account or create a new one.</p>
+
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tab-signin" onclick="switchTab('signin')">Sign In</button>
+          <button class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Sign Up</button>
+        </div>
+
+        <!-- Sign In form -->
+        <div class="auth-form active" id="form-signin">
+          <div class="auth-error" id="signin-error"></div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-control" id="signin-email" placeholder="you@university.edu" />
+          </div>
+          <div class="form-row">
+            <label class="form-label" style="margin:0">Password</label>
+            <a href="#" class="form-link">Forgot password?</a>
+          </div>
+          <div class="form-group">
+            <div class="input-wrapper">
+              <input type="password" class="form-control" id="signin-password" placeholder="Your password" />
+              <button class="input-toggle" onclick="togglePass('signin-password', this)">👁</button>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-lg" style="width:100%" id="signin-btn" onclick="handleSignin()">
+            <span id="signin-btn-text">Sign In</span>
+          </button>
+
+          <div class="divider">or continue with</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button class="btn btn-ghost" onclick="showToast('OAuth coming soon!','info')">🐙 GitHub</button>
+            <button class="btn btn-ghost" onclick="showToast('OAuth coming soon!','info')">🎓 Google</button>
+          </div>
+          <p style="text-align:center;margin-top:20px;font-size:13px;color:var(--text-muted)">
+            Don't have an account? <a href="#" class="form-link" onclick="switchTab('signup')">Sign Up</a>
+          </p>
+        </div>
+
+        <!-- Sign Up form -->
+        <div class="auth-form" id="form-signup">
+          <div class="auth-error" id="signup-error"></div>
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-control" id="signup-name" placeholder="Navya Reddy" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-control" id="signup-email" placeholder="you@university.edu" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="input-wrapper">
+              <input type="password" class="form-control" id="signup-password" placeholder="Min. 8 characters" />
+              <button class="input-toggle" onclick="togglePass('signup-password', this)">👁</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm Password</label>
+            <input type="password" class="form-control" id="signup-confirm" placeholder="Repeat password" />
+          </div>
+          <button class="btn btn-primary btn-lg" style="width:100%" id="signup-btn" onclick="handleSignup()">
+            <span id="signup-btn-text">Create Account</span>
+          </button>
+          <p style="text-align:center;margin-top:20px;font-size:13px;color:var(--text-muted)">
+            Already have an account? <a href="#" class="form-link" onclick="switchTab('signin')">Sign In</a>
+          </p>
+          <p style="text-align:center;margin-top:12px;font-size:11px;color:var(--text-muted)">
+            By signing up you agree to our <a href="#" class="form-link">Terms</a> & <a href="#" class="form-link">Privacy Policy</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/auth.js"></script>
+  <script>
+    // Particles
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 25; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.animationDuration = (6 + Math.random() * 10) + 's';
+      p.style.animationDelay = (Math.random() * 10) + 's';
+      p.style.width = p.style.height = (1 + Math.random() * 3) + 'px';
+      container.appendChild(p);
+    }
+  </script>
+</body>
+</html>

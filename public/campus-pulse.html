@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusConnect – Campus Pulse</title>
+    <link rel="stylesheet" href="css/global.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <style>
+        .pulse-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .pulse-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+        }
+
+        .pulse-card-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Skill cloud */
+        .skill-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .skill-bubble {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(30, 144, 255, 0.1);
+            border: 1px solid rgba(30, 144, 255, 0.2);
+            border-radius: 30px;
+            font-size: 13px;
+            transition: var(--transition);
+            cursor: default;
+        }
+
+        .skill-bubble:hover {
+            background: rgba(30, 144, 255, 0.2);
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
+            box-shadow: var(--glow);
+        }
+
+        .skill-bubble .count {
+            background: rgba(30, 144, 255, 0.3);
+            border-radius: 10px;
+            padding: 2px 7px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent-glow);
+        }
+
+        /* Stats big */
+        .big-stats {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .big-stat {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: var(--transition);
+        }
+
+        .big-stat:hover {
+            border-color: var(--border-hover);
+            box-shadow: var(--glow);
+        }
+
+        .big-stat-icon {
+            font-size: 28px;
+            width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(30, 144, 255, 0.1);
+            border-radius: 12px;
+            flex-shrink: 0;
+        }
+
+        .big-stat-val {
+            font-size: 28px;
+            font-weight: 800;
+            font-family: var(--font-display);
+            line-height: 1;
+        }
+
+        .big-stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Events */
+        .events-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .event-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 14px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            transition: var(--transition);
+        }
+
+        .event-item:hover {
+            border-color: var(--border-hover);
+            transform: translateX(4px);
+        }
+
+        .event-date {
+            min-width: 52px;
+            text-align: center;
+            background: rgba(30, 144, 255, 0.1);
+            border-radius: var(--radius-sm);
+            padding: 8px 4px;
+        }
+
+        .event-date .month {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+        }
+
+        .event-date .day {
+            font-size: 20px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .event-info {
+            flex: 1;
+        }
+
+        .event-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .event-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .event-type-badge {
+            margin-top: 6px;
+        }
+
+        .days-left {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent-glow);
+            white-space: nowrap;
+        }
+
+        /* Add event modal */
+        @media (max-width: 900px) {
+            .pulse-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <a class="sidebar-logo" href="/home">
+                <div class="sidebar-logo-icon">🚀</div><span class="sidebar-logo-text">CampusConnect</span>
+            </a>
+            <div class="sidebar-nav">
+                <span class="sidebar-section-label">Main</span>
+                <a class="nav-item" href="/home"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></a>
+                <span class="sidebar-section-label">Core</span>
+                <div class="nav-item" id="nav-projects" onclick="toggleSub('sub-projects','nav-projects')"><span
+                        class="nav-icon">📁</span><span class="nav-label">Projects</span><span
+                        class="nav-chevron">›</span></div>
+                <div class="nav-sub" id="sub-projects">
+                    <a class="nav-sub-item" href="/projects?tab=ongoing">⚡ Ongoing</a>
+                    <a class="nav-sub-item" href="/projects?tab=past">📦 Past</a>
+                    <a class="nav-sub-item" href="/projects?tab=explore">🔍 Explore</a>
+                </div>
+                <div class="nav-item active expanded" id="nav-campus" onclick="toggleSub('sub-campus','nav-campus')">
+                    <span class="nav-icon">🏛️</span><span class="nav-label">Campus Pulse</span><span
+                        class="nav-chevron">›</span></div>
+                <div class="nav-sub open" id="sub-campus">
+                    <a class="nav-sub-item active" href="/campus-pulse">🔥 Most Needed Skills</a>
+                    <a class="nav-sub-item" href="/campus-pulse?tab=stats">📊 Weekly Stats</a>
+                    <a class="nav-sub-item" href="/campus-pulse?tab=events">📅 Events</a>
+                </div>
+                <div class="nav-item" id="nav-team" onclick="toggleSub('sub-team','nav-team')"><span
+                        class="nav-icon">💬</span><span class="nav-label">Team Room</span><span
+                        class="nav-chevron">›</span></div>
+                <div class="nav-sub" id="sub-team">
+                    <a class="nav-sub-item" href="/team-room">💬 Chatbox</a>
+                    <a class="nav-sub-item" href="/team-room?tab=tasks">✅ Tasks</a>
+                    <a class="nav-sub-item" href="/team-room?tab=meetups">📅 Meetups</a>
+                    <a class="nav-sub-item" href="/team-room?tab=links">📌 Pinned Links</a>
+                </div>
+                <a class="nav-item" href="/match-results"><span class="nav-icon">🎯</span><span class="nav-label">Match
+                        Results</span><span class="nav-badge">AI</span></a>
+                <a class="nav-item" href="/notifications"><span class="nav-icon">🔔</span><span
+                        class="nav-label">Notifications</span></a>
+                <span class="sidebar-section-label">Account</span>
+                <a class="nav-item" href="#" onclick="handleLogout()"><span class="nav-icon">🚪</span><span
+                        class="nav-label">Logout</span></a>
+            </div>
+            <a class="sidebar-profile" href="/profile-setup" id="profileBar">
+                <div class="avatar" id="sidebarAvatar" style="background:#1e90ff">U</div>
+                <div class="sidebar-profile-info">
+                    <div class="sidebar-profile-name" id="sidebarName">Loading...</div>
+                    <div class="sidebar-profile-role" id="sidebarRole">Student</div>
+                </div>
+                <button class="sidebar-settings-btn" title="Settings"
+                    onclick="event.preventDefault();window.location='/profile-setup'">⚙</button>
+            </a>
+        </nav>
+
+        <div class="main-content">
+            <header class="topbar">
+                <button class="sidebar-toggle"
+                    onclick="document.getElementById('sidebar').classList.toggle('mobile-open')">☰</button>
+                <h1 class="topbar-title">🏛️ Campus Pulse</h1>
+                <div class="topbar-actions">
+                    <button class="btn btn-primary btn-sm"
+                        onclick="document.getElementById('addEventModal').classList.add('active')">+ Add Event</button>
+                    <button class="topbar-btn" onclick="window.location='/notifications'">🔔<div
+                            class="topbar-notif-dot"></div></button>
+                </div>
+            </header>
+
+            <div class="page-body">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h1>Campus Pulse</h1>
+                        <p>Real-time insights on campus tech activity</p>
+                    </div>
+                </div>
+
+                <div class="pulse-grid">
+                    <!-- Left: Skills + Events -->
+                    <div style="display:flex;flex-direction:column;gap:20px">
+                        <!-- Skill cloud -->
+                        <div class="pulse-card">
+                            <div class="pulse-card-title">🔥 Most Needed Skills</div>
+                            <div class="skill-cloud" id="skillCloud">
+                                <div class="spinner" style="margin:20px auto"></div>
+                            </div>
+                        </div>
+
+                        <!-- Events -->
+                        <div class="pulse-card">
+                            <div class="pulse-card-title" style="justify-content:space-between">
+                                <span>📅 Upcoming Tech Events & Deadlines</span>
+                            </div>
+                            <div class="events-list" id="eventsList">
+                                <div class="spinner" style="margin:20px auto"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Stats -->
+                    <div style="display:flex;flex-direction:column;gap:20px">
+                        <div class="pulse-card">
+                            <div class="pulse-card-title">📊 This Week</div>
+                            <div class="big-stats" id="bigStats">
+                                <div class="spinner" style="margin:20px auto"></div>
+                            </div>
+                        </div>
+
+                        <!-- Top skills bar chart -->
+                        <div class="pulse-card">
+                            <div class="pulse-card-title">📈 Top Skill Demand</div>
+                            <div id="skillBars" style="display:flex;flex-direction:column;gap:10px">
+                                <div class="spinner" style="margin:20px auto"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Event Modal -->
+    <div class="modal-overlay" id="addEventModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">📅 Add Campus Event</h2>
+                <button class="modal-close"
+                    onclick="document.getElementById('addEventModal').classList.remove('active')">×</button>
+            </div>
+            <div class="form-group"><label class="form-label">Event Title *</label><input type="text"
+                    class="form-control" id="ev-title" placeholder="Hackathon 2026" /></div>
+            <div class="form-group"><label class="form-label">Deadline / Date</label><input type="date"
+                    class="form-control" id="ev-date" /></div>
+            <div class="form-group">
+                <label class="form-label">Type</label>
+                <select class="form-control" id="ev-type">
+                    <option value="hackathon">Hackathon</option>
+                    <option value="workshop">Workshop</option>
+                    <option value="bootcamp">Bootcamp</option>
+                    <option value="seminar">Seminar</option>
+                    <option value="event">General Event</option>
+                </select>
+            </div>
+            <div class="form-group"><label class="form-label">Description</label><textarea class="form-control"
+                    id="ev-desc" placeholder="Brief description..."></textarea></div>
+            <div style="display:flex;gap:10px;justify-content:flex-end">
+                <button class="btn btn-ghost"
+                    onclick="document.getElementById('addEventModal').classList.remove('active')">Cancel</button>
+                <button class="btn btn-primary" onclick="addEvent()">Add Event</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="js/auth.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/campus-pulse.js"></script>
+</body>
+
+</html>

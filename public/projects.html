@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusConnect – Projects</title>
+    <link rel="stylesheet" href="css/global.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <style>
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 18px;
+        }
+
+        .project-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .project-card:hover {
+            border-color: var(--border-hover);
+            box-shadow: var(--glow);
+            transform: translateY(-3px);
+        }
+
+        .proj-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .proj-title {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .proj-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .proj-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .proj-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: auto;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .proj-owner {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .proj-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Initiate FAB */
+        .fab {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-glow));
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            padding: 14px 24px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(30, 144, 255, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            z-index: 200;
+        }
+
+        .fab:hover {
+            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 12px 40px rgba(30, 144, 255, 0.65);
+        }
+
+        /* Modal skill tags */
+        .modal-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 10px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            min-height: 48px;
+            cursor: text;
+            transition: var(--transition);
+        }
+
+        .modal-tags:focus-within {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.15);
+        }
+
+        .m-skill-tag {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            background: rgba(30, 144, 255, 0.15);
+            border: 1px solid rgba(30, 144, 255, 0.3);
+            border-radius: 20px;
+            color: var(--accent-glow);
+            font-size: 12px;
+        }
+
+        .m-skill-tag button {
+            background: none;
+            border: none;
+            color: rgba(0, 212, 255, 0.6);
+            cursor: pointer;
+            font-size: 13px;
+            padding: 0;
+        }
+
+        #modal-skill-inp {
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 13px;
+            min-width: 100px;
+            flex: 1;
+        }
+
+        /* Members modal */
+        .member-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .member-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-sm);
+        }
+
+        .member-info {
+            flex: 1;
+        }
+
+        .member-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .member-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <a class="sidebar-logo" href="/home">
+                <div class="sidebar-logo-icon">🚀</div>
+                <span class="sidebar-logo-text">CampusConnect</span>
+            </a>
+            <div class="sidebar-nav">
+                <span class="sidebar-section-label">Main</span>
+                <a class="nav-item" href="/home"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></a>
+                <span class="sidebar-section-label">Core</span>
+                <div class="nav-item expanded" id="nav-projects" onclick="toggleSub('sub-projects','nav-projects')">
+                    <span class="nav-icon">📁</span><span class="nav-label">Projects</span><span
+                        class="nav-chevron">›</span>
+                </div>
+                <div class="nav-sub open" id="sub-projects">
+                    <a class="nav-sub-item" id="sub-ongoing" href="/projects?tab=ongoing">⚡ Ongoing</a>
+                    <a class="nav-sub-item" id="sub-past" href="/projects?tab=past">📦 Past</a>
+                    <a class="nav-sub-item" id="sub-explore" href="/projects?tab=explore">🔍 Explore</a>
+                </div>
+                <div class="nav-item" id="nav-campus" onclick="toggleSub('sub-campus','nav-campus')">
+                    <span class="nav-icon">🏛️</span><span class="nav-label">Campus Pulse</span><span
+                        class="nav-chevron">›</span>
+                </div>
+                <div class="nav-sub" id="sub-campus">
+                    <a class="nav-sub-item" href="/campus-pulse">🔥 Most Needed Skills</a>
+                    <a class="nav-sub-item" href="/campus-pulse?tab=stats">📊 Weekly Stats</a>
+                    <a class="nav-sub-item" href="/campus-pulse?tab=events">📅 Events</a>
+                </div>
+                <div class="nav-item" id="nav-team" onclick="toggleSub('sub-team','nav-team')">
+                    <span class="nav-icon">💬</span><span class="nav-label">Team Room</span><span
+                        class="nav-chevron">›</span>
+                </div>
+                <div class="nav-sub" id="sub-team">
+                    <a class="nav-sub-item" href="/team-room">💬 Chatbox</a>
+                    <a class="nav-sub-item" href="/team-room?tab=tasks">✅ Tasks</a>
+                    <a class="nav-sub-item" href="/team-room?tab=meetups">📅 Meetups</a>
+                    <a class="nav-sub-item" href="/team-room?tab=links">📌 Pinned Links</a>
+                </div>
+                <a class="nav-item" href="/match-results"><span class="nav-icon">🎯</span><span class="nav-label">Match
+                        Results</span><span class="nav-badge">AI</span></a>
+                <a class="nav-item" href="/notifications"><span class="nav-icon">🔔</span><span
+                        class="nav-label">Notifications</span></a>
+                <span class="sidebar-section-label">Account</span>
+                <a class="nav-item" href="#" onclick="handleLogout()"><span class="nav-icon">🚪</span><span
+                        class="nav-label">Logout</span></a>
+            </div>
+            <a class="sidebar-profile" href="/profile-setup" id="profileBar">
+                <div class="avatar" id="sidebarAvatar" style="background:#1e90ff">U</div>
+                <div class="sidebar-profile-info">
+                    <div class="sidebar-profile-name" id="sidebarName">Loading...</div>
+                    <div class="sidebar-profile-role" id="sidebarRole">Student</div>
+                </div>
+                <button class="sidebar-settings-btn" title="Settings"
+                    onclick="event.preventDefault();window.location='/profile-setup'">⚙</button>
+            </a>
+        </nav>
+
+        <!-- Main -->
+        <div class="main-content">
+            <header class="topbar">
+                <button class="sidebar-toggle"
+                    onclick="document.getElementById('sidebar').classList.toggle('mobile-open')">☰</button>
+                <h1 class="topbar-title">📁 Projects</h1>
+                <div class="topbar-search">
+                    <span>🔍</span>
+                    <input type="text" id="searchInput" placeholder="Search projects..." oninput="filterProjects()" />
+                </div>
+                <div class="topbar-actions">
+                    <button class="topbar-btn" onclick="window.location='/notifications'">🔔<div
+                            class="topbar-notif-dot"></div></button>
+                </div>
+            </header>
+
+            <div class="page-body">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h1>Projects</h1>
+                        <p>Join ongoing projects or start your own</p>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="tabs" style="margin-bottom:24px;max-width:400px">
+                    <button class="tab-btn active" id="tab-ongoing" onclick="switchTab('ongoing')">⚡ Ongoing</button>
+                    <button class="tab-btn" id="tab-past" onclick="switchTab('past')">📦 Past</button>
+                    <button class="tab-btn" id="tab-explore" onclick="switchTab('explore')">🔍 Explore All</button>
+                </div>
+
+                <div class="project-grid" id="projectGrid">
+                    <div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted)">
+                        <div class="spinner" style="margin:0 auto 12px"></div>Loading projects...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAB -->
+    <button class="fab" onclick="openInitiateModal()">✨ Initiate a Project</button>
+
+    <!-- Initiate Project Modal -->
+    <div class="modal-overlay" id="initiateModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">✨ Initiate a Project</h2>
+                <button class="modal-close" onclick="closeModal('initiateModal')">×</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Project Title *</label>
+                <input type="text" class="form-control" id="proj-title"
+                    placeholder="e.g. AI-powered attendance system" />
+            </div>
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea class="form-control" id="proj-desc" placeholder="What are you building and why?"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Required Skills (for AI matching)</label>
+                <div class="modal-tags" id="modal-tags" onclick="document.getElementById('modal-skill-inp').focus()">
+                    <input type="text" id="modal-skill-inp" placeholder="Type skill + Enter" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Status</label>
+                <select class="form-control" id="proj-status">
+                    <option value="ongoing">Ongoing</option>
+                    <option value="past">Past / Completed</option>
+                </select>
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+                <button class="btn btn-ghost" onclick="closeModal('initiateModal')">Cancel</button>
+                <button class="btn btn-primary" id="createBtn" onclick="createProject()">🚀 Create Project</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Members Modal -->
+    <div class="modal-overlay" id="membersModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="memberModalTitle">Team Members</h2>
+                <button class="modal-close" onclick="closeModal('membersModal')">×</button>
+            </div>
+            <div class="member-list" id="memberList">Loading...</div>
+            <div style="margin-top:16px;display:flex;gap:10px">
+                <button class="btn btn-primary" style="flex:1" id="findMatchBtn" onclick="goToMatch()">🎯 Find Matches
+                    via AI</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="js/auth.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/projects.js"></script>
+</body>
+
+</html>

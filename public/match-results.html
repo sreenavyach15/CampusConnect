@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusConnect – AI Match Results</title>
+    <link rel="stylesheet" href="css/global.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <style>
+        /* AI Hero bar */
+        .ai-banner {
+            background: linear-gradient(135deg, rgba(30, 144, 255, 0.15), rgba(0, 212, 255, 0.08));
+            border: 1px solid rgba(30, 144, 255, 0.3);
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .ai-banner-icon {
+            font-size: 36px;
+        }
+
+        .ai-banner h2 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .ai-banner p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Project selector */
+        .project-select-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .project-select-bar label {
+            font-size: 13px;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        /* Match cards grid */
+        .match-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 18px;
+        }
+
+        .match-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .match-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-glow));
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .match-card:hover {
+            border-color: var(--border-hover);
+            box-shadow: var(--glow);
+            transform: translateY(-4px);
+        }
+
+        .match-card:hover::before {
+            opacity: 1;
+        }
+
+        .match-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+
+        .match-user-info {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .match-avatar-wrap {
+            position: relative;
+        }
+
+        .match-rank {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(135deg, #f59e0b, #fcd34d);
+            border-radius: 50%;
+            font-size: 9px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            border: 1px solid #000;
+        }
+
+        /* Match % ring */
+        .match-ring {
+            position: relative;
+            width: 68px;
+            height: 68px;
+            flex-shrink: 0;
+        }
+
+        .match-ring svg {
+            transform: rotate(-90deg);
+        }
+
+        .ring-bg {
+            fill: none;
+            stroke: rgba(30, 144, 255, 0.1);
+            stroke-width: 5;
+        }
+
+        .ring-fill {
+            fill: none;
+            stroke-width: 5;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .ring-text {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .ring-pct {
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .ring-label {
+            font-size: 9px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .match-name {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .match-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .match-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .match-skill-matched {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            color: #6ee7b7;
+            border-radius: 20px;
+            padding: 3px 9px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .match-skill-other {
+            background: rgba(30, 144, 255, 0.1);
+            border: 1px solid rgba(30, 144, 255, 0.2);
+            color: var(--accent-glow);
+            border-radius: 20px;
+            padding: 3px 9px;
+            font-size: 11px;
+        }
+
+        .match-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .match-links {
+            display: flex;
+            gap: 6px;
+        }
+
+        .social-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .social-btn:hover {
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+        }
+
+        /* Filter bar */
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .filter-label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .filter-btn {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-btn.active {
+            background: rgba(30, 144, 255, 0.15);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        .empty-match {
+            text-align: center;
+            padding: 60px 20px;
+            grid-column: 1/-1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard">
+        <nav class="sidebar" id="sidebar">
+            <a class="sidebar-logo" href="/home">
+                <div class="sidebar-logo-icon">🚀</div><span class="sidebar-logo-text">CampusConnect</span>
+            </a>
+            <div class="sidebar-nav">
+                <span class="sidebar-section-label">Main</span>
+                <a class="nav-item" href="/home"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></a>
+                <span class="sidebar-section-label">Core</span>
+                <div class="nav-item" id="nav-projects" onclick="toggleSub('sub-projects','nav-projects')"><span
+                        class="nav-icon">📁</span><span class="nav-label">Projects</span><span
+                        class="nav-chevron">›</span></div>
+                <div class="nav-sub" id="sub-projects">
+                    <a class="nav-sub-item" href="/projects?tab=ongoing">⚡ Ongoing</a>
+                    <a class="nav-sub-item" href="/projects?tab=past">📦 Past</a>
+                    <a class="nav-sub-item" href="/projects?tab=explore">🔍 Explore</a>
+                </div>
+                <div class="nav-item" id="nav-campus" onclick="toggleSub('sub-campus','nav-campus')"><span
+                        class="nav-icon">🏛️</span><span class="nav-label">Campus Pulse</span><span
+                        class="nav-chevron">›</span></div>
+                <div class="nav-sub" id="sub-campus">
+                    <a class="nav-sub-item" href="/campus-pulse">🔥 Most Needed Skills</a>
+                    <a class="nav-sub-item" href="/campus-pulse?tab=stats">📊 Weekly Stats</a>
+                    <a class="nav-sub-item" href="/campus-pulse?tab=events">📅 Events</a>
+                </div>
+                <div class="nav-item" id="nav-team" onclick="toggleSub('sub-team','nav-team')"><span
+                        class="nav-icon">💬</span><span class="nav-label">Team Room</span><span
+                        class="nav-chevron">›</span></div>
+                <div class="nav-sub" id="sub-team">
+                    <a class="nav-sub-item" href="/team-room">💬 Chatbox</a>
+                    <a class="nav-sub-item" href="/team-room?tab=tasks">✅ Tasks</a>
+                    <a class="nav-sub-item" href="/team-room?tab=meetups">📅 Meetups</a>
+                    <a class="nav-sub-item" href="/team-room?tab=links">📌 Pinned Links</a>
+                </div>
+                <a class="nav-item active" href="/match-results"><span class="nav-icon">🎯</span><span
+                        class="nav-label">Match Results</span><span class="nav-badge">AI</span></a>
+                <a class="nav-item" href="/notifications"><span class="nav-icon">🔔</span><span
+                        class="nav-label">Notifications</span></a>
+                <span class="sidebar-section-label">Account</span>
+                <a class="nav-item" href="#" onclick="handleLogout()"><span class="nav-icon">🚪</span><span
+                        class="nav-label">Logout</span></a>
+            </div>
+            <a class="sidebar-profile" href="/profile-setup" id="profileBar">
+                <div class="avatar" id="sidebarAvatar" style="background:#1e90ff">U</div>
+                <div class="sidebar-profile-info">
+                    <div class="sidebar-profile-name" id="sidebarName">Loading...</div>
+                    <div class="sidebar-profile-role" id="sidebarRole">Student</div>
+                </div>
+                <button class="sidebar-settings-btn"
+                    onclick="event.preventDefault();window.location='/profile-setup'">⚙</button>
+            </a>
+        </nav>
+
+        <div class="main-content">
+            <header class="topbar">
+                <button class="sidebar-toggle"
+                    onclick="document.getElementById('sidebar').classList.toggle('mobile-open')">☰</button>
+                <h1 class="topbar-title">🎯 Match Results</h1>
+                <div class="topbar-actions">
+                    <button class="topbar-btn" onclick="window.location='/notifications'">🔔<div
+                            class="topbar-notif-dot"></div></button>
+                </div>
+            </header>
+
+            <div class="page-body">
+                <div class="ai-banner">
+                    <div class="ai-banner-icon">🤖</div>
+                    <div>
+                        <h2>AI-Powered Skill Matching</h2>
+                        <p>Select a project to see ranked teammates by % skill overlap. Green skills = matched!</p>
+                    </div>
+                </div>
+
+                <div class="project-select-bar">
+                    <label>🎯 Matching for project:</label>
+                    <select class="form-control" id="matchProjectSelect" onchange="loadMatchResults()"
+                        style="width:300px">
+                        <option value="">— Select a project —</option>
+                    </select>
+                    <span id="resultCount" style="font-size:13px;color:var(--text-muted)"></span>
+                </div>
+
+                <div class="filter-bar" id="filterBar" style="display:none">
+                    <span class="filter-label">Show:</span>
+                    <button class="filter-btn active" onclick="filterMatch('all', this)">All</button>
+                    <button class="filter-btn" onclick="filterMatch('high', this)">🔥 80%+</button>
+                    <button class="filter-btn" onclick="filterMatch('mid', this)">⚡ 50–79%</button>
+                    <button class="filter-btn" onclick="filterMatch('low', this)">🔵 Below 50%</button>
+                </div>
+
+                <div class="match-grid" id="matchGrid">
+                    <div class="empty-match">
+                        <div style="font-size:48px;margin-bottom:12px">🎯</div>
+                        <h3 style="color:var(--text-secondary)">Select a project to find matches</h3>
+                        <p style="color:var(--text-muted);font-size:14px;margin-top:6px">AI will rank all campus
+                            students by skill compatibility</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="js/auth.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/match-results.js"></script>
+</body>
+
+</html>

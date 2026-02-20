@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusConnect – Home</title>
+    <link rel="stylesheet" href="css/global.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <style>
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 60px 20px 40px;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: rgba(30, 144, 255, 0.1);
+            border: 1px solid rgba(30, 144, 255, 0.3);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--accent-glow);
+            margin-bottom: 22px;
+        }
+
+        .hero-badge-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--accent-glow);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(36px, 5vw, 62px);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 18px;
+            letter-spacing: -1px;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-glow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-sub {
+            color: var(--text-muted);
+            font-size: 18px;
+            max-width: 500px;
+            margin: 0 auto 36px;
+            line-height: 1.6;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .hero-glow {
+            position: absolute;
+            width: 600px;
+            height: 300px;
+            background: radial-gradient(ellipse, rgba(30, 144, 255, 0.12) 0%, transparent 70%);
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+
+        /* Stats strip */
+        .stats-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 36px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-hover);
+            box-shadow: var(--glow);
+            transform: translateY(-3px);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            font-family: var(--font-display);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .stat-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        /* Featured projects */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .project-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .project-card:hover {
+            border-color: var(--border-hover);
+            box-shadow: var(--glow);
+            transform: translateY(-3px);
+        }
+
+        .project-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .project-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .project-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .project-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .project-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .founder-chip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Quick actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .quick-action {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .quick-action:hover {
+            border-color: var(--border-hover);
+            box-shadow: var(--glow);
+            transform: translateY(-2px);
+        }
+
+        .quick-action-icon {
+            font-size: 28px;
+            width: 52px;
+            height: 52px;
+            background: rgba(30, 144, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quick-action-text h3 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .quick-action-text p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 900px) {
+            .stats-strip {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-strip {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <a class="sidebar-logo" href="/home">
+                <div class="sidebar-logo-icon">🚀</div>
+                <span class="sidebar-logo-text">CampusConnect</span>
+            </a>
+            <div class="sidebar-nav">
+                <span class="sidebar-section-label">Main</span>
+                <a class="nav-item active" href="/home"><span class="nav-icon">🏠</span><span
+                        class="nav-label">Home</span></a>
+
+                <span class="sidebar-section-label">Core</span>
+
+                <!-- Projects with sub-nav -->
+                <div class="nav-item" id="nav-projects" onclick="toggleSub('sub-projects', 'nav-projects')">
+                    <span class="nav-icon">📁</span>
+                    <span class="nav-label">Projects</span>
+                    <span class="nav-chevron">›</span>
+                </div>
+                <div class="nav-sub" id="sub-projects">
+                    <a class="nav-sub-item" href="/projects?tab=ongoing">⚡ Ongoing</a>
+                    <a class="nav-sub-item" href="/projects?tab=past">📦 Past</a>
+                    <a class="nav-sub-item" href="/projects?tab=explore">🔍 Explore</a>
+                </div>
+
+                <!-- Campus Pulse -->
+                <div class="nav-item" id="nav-campus" onclick="toggleSub('sub-campus', 'nav-campus')">
+                    <span class="nav-icon">🏛️</span>
+                    <span class="nav-label">Campus Pulse</span>
+                    <span class="nav-chevron">›</span>
+                </div>
+                <div class="nav-sub" id="sub-campus">
+                    <a class="nav-sub-item" href="/campus-pulse?tab=skills">🔥 Most Needed Skills</a>
+                    <a class="nav-sub-item" href="/campus-pulse?tab=stats">📊 Weekly Stats</a>
+                    <a class="nav-sub-item" href="/campus-pulse?tab=events">📅 Upcoming Deadlines</a>
+                </div>
+
+                <!-- Team Room -->
+                <div class="nav-item" id="nav-team" onclick="toggleSub('sub-team', 'nav-team')">
+                    <span class="nav-icon">💬</span>
+                    <span class="nav-label">Team Room</span>
+                    <span class="nav-chevron">›</span>
+                </div>
+                <div class="nav-sub" id="sub-team">
+                    <a class="nav-sub-item" href="/team-room?tab=chat">💬 Chatbox</a>
+                    <a class="nav-sub-item" href="/team-room?tab=tasks">✅ Tasks</a>
+                    <a class="nav-sub-item" href="/team-room?tab=meetups">📅 Meetups</a>
+                    <a class="nav-sub-item" href="/team-room?tab=links">📌 Pinned Links</a>
+                </div>
+
+                <!-- Match Results -->
+                <a class="nav-item" href="/match-results"><span class="nav-icon">🎯</span><span class="nav-label">Match
+                        Results</span><span class="nav-badge" id="matchBadge">AI</span></a>
+
+                <!-- Notifications -->
+                <a class="nav-item" href="/notifications"><span class="nav-icon">🔔</span><span
+                        class="nav-label">Notifications</span></a>
+
+                <span class="sidebar-section-label">Account</span>
+                <a class="nav-item" href="#" onclick="handleLogout()"><span class="nav-icon">🚪</span><span
+                        class="nav-label">Logout</span></a>
+            </div>
+
+            <!-- Profile bar -->
+            <a class="sidebar-profile" href="#" id="profileBar">
+                <div class="avatar" id="sidebarAvatar" style="background:#1e90ff">U</div>
+                <div class="sidebar-profile-info">
+                    <div class="sidebar-profile-name" id="sidebarName">Loading...</div>
+                    <div class="sidebar-profile-role" id="sidebarRole">Student</div>
+                </div>
+                <button class="sidebar-settings-btn" title="Settings"
+                    onclick="window.location='/profile-setup'">⚙</button>
+            </a>
+        </nav>
+
+        <!-- Main -->
+        <div class="main-content">
+            <header class="topbar">
+                <button class="sidebar-toggle"
+                    onclick="document.getElementById('sidebar').classList.toggle('mobile-open')">☰</button>
+                <h1 class="topbar-title">Home</h1>
+                <div class="topbar-search">
+                    <span>🔍</span>
+                    <input type="text" placeholder="Search projects, people..." />
+                </div>
+                <div class="topbar-actions">
+                    <button class="topbar-btn" onclick="window.location='/notifications'" title="Notifications">
+                        🔔
+                        <div class="topbar-notif-dot"></div>
+                    </button>
+                    <button class="topbar-btn" onclick="window.location='/profile-setup'" title="Profile">👤</button>
+                </div>
+            </header>
+
+            <div class="page-body">
+                <!-- Hero -->
+                <div class="hero" style="position:relative">
+                    <div class="hero-glow"></div>
+                    <div class="hero-badge">
+                        <div class="hero-badge-dot"></div>
+                        <span>Live on CampusConnect</span>
+                    </div>
+                    <h1>Find Your Team.<br /><span>Build Something Real.</span></h1>
+                    <p class="hero-sub">Connect with talented peers, form dream teams, and launch projects that actually
+                        matter.</p>
+                    <div class="hero-actions">
+                        <a href="/projects?action=initiate" class="btn btn-primary btn-lg">🚀 Get Started</a>
+                        <a href="/projects?tab=explore" class="btn btn-secondary btn-lg">🔍 Explore Projects</a>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-strip" id="statsStrip">
+                    <div class="stat-card">
+                        <div class="stat-icon">🚀</div>
+                        <div class="stat-value gradient-text" id="stat-projects">—</div>
+                        <div class="stat-label">Active Projects</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-value gradient-text" id="stat-teams">—</div>
+                        <div class="stat-label">Teams Formed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🎓</div>
+                        <div class="stat-value gradient-text" id="stat-students">—</div>
+                        <div class="stat-label">Students</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🔥</div>
+                        <div class="stat-value gradient-text" id="stat-events">—</div>
+                        <div class="stat-label">Upcoming Events</div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="section-header">
+                    <h2 class="section-title">Quick Actions</h2>
+                </div>
+                <div class="quick-actions">
+                    <a class="quick-action" href="/projects?action=initiate">
+                        <div class="quick-action-icon">✨</div>
+                        <div class="quick-action-text">
+                            <h3>Initiate a Project</h3>
+                            <p>Start a new project and find your dream team</p>
+                        </div>
+                    </a>
+                    <a class="quick-action" href="/match-results">
+                        <div class="quick-action-icon">🎯</div>
+                        <div class="quick-action-text">
+                            <h3>Find Matches</h3>
+                            <p>AI-powered teammate recommendations</p>
+                        </div>
+                    </a>
+                    <a class="quick-action" href="/campus-pulse">
+                        <div class="quick-action-icon">🏛️</div>
+                        <div class="quick-action-text">
+                            <h3>Campus Pulse</h3>
+                            <p>Trending skills, events & deadlines</p>
+                        </div>
+                    </a>
+                    <a class="quick-action" href="/team-room">
+                        <div class="quick-action-icon">💬</div>
+                        <div class="quick-action-text">
+                            <h3>Team Room</h3>
+                            <p>Chat with your team and manage tasks</p>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Featured Projects -->
+                <div class="section-header">
+                    <h2 class="section-title">🔥 Featured Projects</h2>
+                    <a href="/projects" class="btn btn-ghost btn-sm">View all →</a>
+                </div>
+                <div class="grid-3" id="featuredProjects">
+                    <div style="text-align:center;padding:40px;color:var(--text-muted);grid-column:1/-1">
+                        <div class="spinner" style="margin:0 auto 12px"></div>Loading projects...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="js/auth.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/home.js"></script>
+</body>
+
+</html>
